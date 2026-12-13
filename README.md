@@ -9,7 +9,18 @@
 
 `MIT License` · `Zero-Build ESM` · `PWA Offline` · `CET-4 / CET-6 / 考研 / 自定义词库`
 
+[🎮 GitHub Pages 在线试玩](https://honlam6.github.io/hexa-sort/) · [🌐 自建服务器 HTTPS 版](https://111.91.30.23/hexa/)
+
 </div>
+
+## 在线游玩
+
+| 环境 | 地址 | 说明 |
+| --- | --- | --- |
+| GitHub Pages | <https://honlam6.github.io/hexa-sort/> | 推送到 `main` 后由 GitHub Actions 自动发布 |
+| 自有服务器 | <https://111.91.30.23/hexa/> | Caddy 复用现有 443 端口按路径分发，Let's Encrypt 证书自动续期 |
+
+两处均由同一条工作流 `.github/workflows/deploy.yml` 在 `main` 分支更新后自动同步：`sw.js` 的缓存版本号会被替换成提交短 SHA，因此 PWA 不会停留在旧版本。
 
 ## 核心特性
 
@@ -51,14 +62,38 @@ python3 -m http.server 8080
 - 核心逻辑自动化测试：`http://localhost:8080/tests/core.test.html`
 - 开发者调试模式（无限道具 / 秒过关）：`http://localhost:8080/?debug=1`（仅在 `localhost` 或带 `?debug=1` 参数时生效）
 
-### 方式二：GitHub Pages 一键上线
-1. 将本仓库推送到 GitHub。
-2. 进入仓库 **Settings → Pages → Build and deployment**。
-3. Source 选择 **Deploy from a branch**，分支选 `main`、目录选 `/ (root)` 并保存。
-4. 等待约 1 分钟即可在手机与电脑浏览器直接游玩。
+### 方式二：GitHub Pages（已配置 · 自动部署）
+仓库已启用 **GitHub Actions** 作为 Pages 发布源，无需手动操作：
 
-### 方式三：自有服务器 / Nginx / Cloudflare Pages
-将整个项目目录直接上传到静态网站根目录即可，无需任何后端配置。
+1. 推送到 `main` 分支（或手动触发 **Actions → Deploy Hexa Sort → Run workflow**）。
+2. 工作流构建 `dist/` 并发布，约 1 分钟后生效。
+3. 线上地址：<https://honlam6.github.io/hexa-sort/>
+
+若要在自己的 fork 上启用：**Settings → Pages → Build and deployment → Source 选择 GitHub Actions**。
+
+### 方式三：自有服务器 / Nginx / Caddy（已配置 · 自动同步）
+本项目已部署在自有服务器上，复用现有 Caddy 的 443 端口，按路径分发，**无需开放任何新端口**：
+
+- 访问地址：<https://111.91.30.23/hexa/>
+- 站点根目录：`/var/www/hexa`（属主 `hexa-deploy`，SSH 部署账号）
+- Caddy 片段（`/etc/caddy/Caddyfile` 中 `https://111.91.30.23:443` 站点内）：
+  ```caddyfile
+  redir /hexa /hexa/ 301
+  @hexa path /hexa/*
+  handle @hexa {
+      uri strip_prefix /hexa
+      root * /var/www/hexa
+      file_server
+  }
+  ```
+- TLS：Caddy 通过 ACME `shortlived` profile 为公网 IP 自动申请并续期 Let's Encrypt 证书。
+- 推送同步：工作流 `deploy-server` 任务用 `rsync` over SSH 把 `dist/` 同步到 `/var/www/hexa`，所需仓库 Secret 为 `SERVER_SSH_KEY`（服务器上 `hexa-deploy` 用户的私钥）。
+
+手动部署到任意静态服务器的命令：
+
+```bash
+rsync -az --delete -e ssh ./ user@server:/var/www/hexa/
+```
 
 ## 自定义词库格式
 

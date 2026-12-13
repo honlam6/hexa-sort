@@ -1,0 +1,106 @@
+name: Deploy Hexa Sort
+
+# 推送到 main 即同时更新两处线上环境：
+#   1) GitHub Pages   -> https://honlam6.github.io/hexa-sort/
+#   2) 自有服务器     -> https://111.91.30.23/hexa/  (Caddy 443, 站点根 /var/www/hexa)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy-hexa-sort
+  cancel-in-progress: true
+
+env:
+  SERVER_HOST: 111.91.30.23
+  SERVER_USER: hexa-deploy
+  SERVER_PATH: /var/www/hexa
+
+jobs:
+  build:
+    name: Build static dist
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build dist + cache-bust service worker
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          rsync -a --exclude=.git --exclude=.github --exclude=dist ./ dist/
+          SHA="${GITHUB_SHA::7}"
+          sed -i "s|^const CACHE_NAME = .*|const CACHE_NAME = 'hexa-sort-${SHA}';|" dist/sw.js
+          echo "sw cache version:"; grep -m1 'CACHE_NAME' dist/sw.js
+          python3 -c "import json;[json.load(open(p,encoding='utf-8')) for p in ('dist/manifest.json','dist/data/wordbanks/manifest.json')];print('json ok')"
+          test -f dist/index.html && test -f dist/sw.js && test -f dist/src/main.js && echo "dist ok"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Upload dist for server job
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+
+  deploy-pages:
+    name: Deploy GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  deploy-server:
+    name: Deploy to self-hosted server
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download dist
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Configure SSH key
+        env:
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$SSH_KEY" || { echo "missing secret SERVER_SSH_KEY"; exit 1; }
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/hexa_deploy
+          chmod 700 ~/.ssh
+          chmod 600 ~/.ssh/hexa_deploy
+          ssh-keyscan -p 22 -H "$SERVER_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Rsync dist to server
+        run: |
+          set -euo pipefail
+          rsync -az --delete --delete-delay \
+            -e "ssh -i ~/.ssh/hexa_deploy -o BatchMode=yes -o StrictHostKeyChecking=yes" \
+            dist/ "$SERVER_USER@$SERVER_HOST:$SERVER_PATH/"
+
+      - name: Health check
+        run: |
+          set -euo pipefail
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$SERVER_HOST/hexa/")
+          echo "https://$SERVER_HOST/hexa/ -> $code"
+          test "$code" = "200"
+          curl -fsS --max-time 20 "https://$SERVER_HOST/hexa/sw.js" | grep -m1 'CACHE_NAME'
+          curl -fsS --max-time 20 "https://$SERVER_HOST/hexa/src/main.js" -o /dev/null
+          echo "server deploy healthy"
