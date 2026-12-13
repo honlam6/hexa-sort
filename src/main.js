@@ -26,7 +26,7 @@ import { UndoManager } from './core/undoManager.js';
 import { SoundEngine } from './audio/soundEngine.js';
 import { HexRenderer } from './render/renderer.js';
 import { GameStore } from './storage/store.js';
-import { QuizManager } from './quiz/quizManager.js';
+import { QuizManager, parseGloss } from './quiz/quizManager.js';
 import { bindSettingsModal } from './ui/settingsModal.js';
 
 const DEBUG_ALLOWED = isDebugEnvironment();
@@ -1058,7 +1058,20 @@ function renderQuizPayload(payload) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'quiz-opt';
-    btn.textContent = opt.text;
+    btn.dataset.fullText = opt.text;
+    const { pos, meaning } = parseGloss(opt.text);
+    if (pos) {
+      const tag = document.createElement('span');
+      tag.className = 'pos-tag';
+      tag.textContent = pos;
+      const txt = document.createElement('span');
+      txt.className = 'opt-meaning';
+      txt.textContent = meaning;
+      btn.appendChild(tag);
+      btn.appendChild(txt);
+    } else {
+      btn.textContent = opt.text;
+    }
     btn.addEventListener('click', () => handleQuizAnswer(opt, btn));
     elQuizOptions.appendChild(btn);
   });
@@ -1087,7 +1100,7 @@ function handleQuizAnswer(opt, btn) {
     btn.classList.add('wrong');
     sound.fail();
     buttons.forEach(b => {
-      if (b.textContent === res.correctText) b.classList.add('correct');
+      if (b.dataset.fullText === res.correctText) b.classList.add('correct');
     });
     elQuizTip.textContent = `💡 正确释义：${res.correctText}（已记入错题本）`;
   }

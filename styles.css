@@ -920,6 +920,28 @@ html, body {
   font-weight: 700;
   line-height: 1.35;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: left;
+}
+
+.pos-tag {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: rgba(130, 177, 255, 0.22);
+  border: 1px solid rgba(130, 177, 255, 0.45);
+  color: #b8d8ff;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.2px;
+}
+
+.opt-meaning {
+  line-height: 1.35;
 }
 
 .quiz-opt.correct {

@@ -2,8 +2,28 @@
 
 import { loadWordBank } from './bankLoader.js';
 
+const POS_PREFIX_RE = /^((?:[a-z]+\.)(?:\/[a-z]+\.)*)\s+/i;
+
+export function parseGloss(text) {
+  const raw = String(text || '').trim();
+  const m = raw.match(POS_PREFIX_RE);
+  if (m) {
+    return { pos: m[1].toLowerCase(), meaning: raw.slice(m[0].length).trim() };
+  }
+  return { pos: '', meaning: raw };
+}
+
+export function extractPrimaryPos(text) {
+  const { pos } = parseGloss(text);
+  if (!pos) return '';
+  return pos.split('/')[0];
+}
+
 export function normalizeGloss(text) {
-  return String(text || '').replace(/[，。、（）()·\s]/g, '');
+  const { meaning } = parseGloss(text);
+  return meaning
+    .replace(/[a-z]+\./gi, '')
+    .replace(/[，。、；;（）()·\s]/g, '');
 }
 
 // 过滤语义高度重叠的干扰项，防止出现“多选正确”
@@ -20,7 +40,7 @@ export function buildQuestionFromBank(words, usedSet, wrongWords = []) {
   if (!Array.isArray(words) || words.length < 4) return null;
 
   let answer = null;
-  // 25% 概率优先复习错题本中存在于当前词库的词
+  // 28% 概率优先复习错题本中存在于当前词库的词
   const wrongCandidates = wrongWords
     .filter(w => !usedSet.has(w.word))
     .map(w => words.find(item => item[0] === w.word))
@@ -39,12 +59,16 @@ export function buildQuestionFromBank(words, usedSet, wrongWords = []) {
 
   usedSet.add(answer[0]);
 
+  const ansPos = extractPrimaryPos(answer[1]);
   const options = [{ text: answer[1], correct: true }];
+
+  // 优先抽取同词性干扰项，避免仅凭词性就能直接猜出答案
   let guard = 0;
-  while (options.length < 4 && guard++ < 800) {
+  while (options.length < 4 && guard++ < 600) {
     const cand = words[Math.floor(Math.random() * words.length)];
     if (cand[0] === answer[0]) continue;
     if (options.some(o => o.text === cand[1])) continue;
+    if (ansPos && guard < 360 && extractPrimaryPos(cand[1]) !== ansPos) continue;
     if (glossTooSimilar(cand[1], answer[1])) continue;
     options.push({ text: cand[1], correct: false });
   }
@@ -104,7 +128,7 @@ export class QuizManager {
   }
 
   saveUsedSet(bankId, set) {
-    this.quizState.usedByBank[bankId] = Array.from(set).slice(-1000);
+    this.quizState.usedByBank[bankId] = Array.from(set).slice(-3000);
   }
 
   recordWrong(word, gloss, bankId) {

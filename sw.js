@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hexa-sort-v11';
+const CACHE_NAME = 'hexa-sort-v12';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

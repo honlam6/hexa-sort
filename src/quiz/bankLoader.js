@@ -1,32 +1,33 @@
 // External Wordbank Lazy Loader & Custom Bank Parser
 
 const FALLBACK_CET4 = [
-  ['abandon', '放弃，遗弃'],
-  ['abundant', '丰富的，充裕的'],
-  ['accelerate', '加速，促进'],
-  ['accurate', '准确的，精确的'],
-  ['achieve', '达到，取得'],
-  ['adapt', '适应，改编'],
-  ['adequate', '足够的，胜任的'],
-  ['advocate', '提倡，拥护'],
-  ['anticipate', '预期，期待'],
-  ['appreciate', '欣赏，感激'],
-  ['appropriate', '恰当的，合适的'],
-  ['authentic', '真实的，正宗的'],
-  ['breakthrough', '突破，重大进展'],
-  ['capable', '有能力的，能胜任的'],
-  ['cautious', '谨慎的，小心的'],
-  ['comprehensive', '全面的，综合的'],
-  ['consistent', '一致的，始终如一的'],
-  ['crucial', '至关重要的'],
-  ['delicate', '精致的，微妙的'],
-  ['diligent', '勤奋的，用功的']
+  ['abandon', 'v. 放弃，遗弃'],
+  ['abundant', 'adj. 丰富的，充裕的'],
+  ['accelerate', 'v. 加速，促进'],
+  ['accurate', 'adj. 准确的，精确的'],
+  ['achieve', 'v. 达到，取得'],
+  ['adapt', 'v. 适应，改编'],
+  ['adequate', 'adj. 足够的，胜任的'],
+  ['advocate', 'v. 提倡，拥护'],
+  ['anticipate', 'v. 预期，期待'],
+  ['appreciate', 'v. 欣赏，感激'],
+  ['appropriate', 'adj. 恰当的，合适的'],
+  ['authentic', 'adj. 真实的，正宗的'],
+  ['breakthrough', 'n. 突破，重大进展'],
+  ['capable', 'adj. 有能力的，能胜任的'],
+  ['cautious', 'adj. 谨慎的，小心的'],
+  ['comprehensive', 'adj. 全面的，综合的'],
+  ['consistent', 'adj. 一致的，始终如一的'],
+  ['crucial', 'adj. 至关重要的'],
+  ['delicate', 'adj. 精致的，微妙的'],
+  ['diligent', 'adj. 勤奋的，用功的']
 ];
 
 export const DEFAULT_BANKS_META = [
-  { id: 'cet4', name: '大学英语四级（CET-4）', shortName: 'CET-4 四级', path: './data/wordbanks/cet4.json', count: 363 },
-  { id: 'cet6', name: '大学英语六级（CET-6）', shortName: 'CET-6 六级', path: './data/wordbanks/cet6.json', count: 221 },
-  { id: 'kaoyan', name: '考研核心词汇', shortName: '考研核心', path: './data/wordbanks/kaoyan.json', count: 460 }
+  { id: 'cet4', name: '大学英语四级（CET-4）', shortName: 'CET-4 四级', path: './data/wordbanks/cet4.json', count: 5999 },
+  { id: 'cet6', name: '大学英语六级（CET-6）', shortName: 'CET-6 六级', path: './data/wordbanks/cet6.json', count: 3405 },
+  { id: 'ielts', name: '雅思词汇真经（IELTS）', shortName: '雅思真经', path: './data/wordbanks/ielts.json', count: 1769 },
+  { id: 'kaoyan', name: '考研核心词汇', shortName: '考研核心', path: './data/wordbanks/kaoyan.json', count: 2600 }
 ];
 
 const cache = new Map();
