@@ -90,12 +90,21 @@ export function bindSettingsModal({
     elWrongList.appendChild(frag);
   }
 
+  const supportsVibrate = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+
   function syncUI() {
     const s = store.data.settings;
     const q = s.quiz;
     const st = store.data.stats;
 
-    toggleHaptics.classList.toggle('on', s.haptics);
+    toggleHaptics.classList.toggle('on', supportsVibrate && s.haptics);
+    toggleHaptics.style.opacity = supportsVibrate ? '1' : '0.45';
+    const hapticsDesc = toggleHaptics.parentElement?.querySelector('.setting-row-desc');
+    if (hapticsDesc) {
+      hapticsDesc.textContent = supportsVibrate
+        ? '落子、消除与解锁时轻微震动'
+        : '当前浏览器不支持网页震动（iPhone Safari 系统限制，安卓端可用）';
+    }
     toggleColorblind.classList.toggle('on', s.colorblindMode);
 
     toggleQuizEnabled.classList.toggle('on', q.enabled);
@@ -145,6 +154,10 @@ export function bindSettingsModal({
   }
 
   toggleHaptics.addEventListener('click', () => {
+    if (!supportsVibrate) {
+      showToast('iPhone 浏览器受 Safari 系统限制不支持网页震动');
+      return;
+    }
     store.data.settings.haptics = !store.data.settings.haptics;
     sound.haptics = store.data.settings.haptics;
     store.save();

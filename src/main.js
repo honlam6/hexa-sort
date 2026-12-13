@@ -1230,7 +1230,11 @@ btnRefresh.addEventListener('click', () => {
   showToast('🔄 已刷新底部筹码！');
 });
 
-document.getElementById('btn-cancel-mode').addEventListener('click', cancelBoosterMode);
+document.getElementById('btn-cancel-mode').addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  cancelBoosterMode();
+});
 
 // ---- Sound Switcher ----
 document.getElementById('btn-sound').addEventListener('click', (e) => {

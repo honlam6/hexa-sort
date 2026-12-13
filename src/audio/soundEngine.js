@@ -1,11 +1,16 @@
 // Multi-Theme Web Audio Engine (Mahjong / Marimba / Bubble / Mute)
 
+// Minimal 0.05s silent PCM WAV data URI to switch iOS Safari AVAudioSession to media playback channel
+const SILENT_WAV_DATA_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
 export class SoundEngine {
   constructor() {
     this.ctx = null;
     this.master = null;
     this.noiseBuf = null;
     this.crispNoiseBuf = null;
+    this.mediaChannelUnlocked = false;
+    this.silentAudioEl = null;
     this.mode = 'mahjong';
     this.haptics = true;
     this.marimbaScale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
@@ -13,8 +18,39 @@ export class SoundEngine {
     this.mahjongPitches = [1380, 1460, 1550, 1650, 1760, 1880, 2000, 2120, 2240];
   }
 
+  unlockMediaChannel() {
+    if (this.mediaChannelUnlocked) return;
+    // iOS 17+ Safari: switch audio session from ambient (obeys silent switch) to playback (media volume)
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+        navigator.audioSession.type = 'playback';
+      }
+    } catch (_) {}
+
+    // Fallback for iOS < 17: play a tiny silent <audio> element on user gesture to activate media channel
+    try {
+      if (!this.silentAudioEl) {
+        const audio = document.createElement('audio');
+        audio.src = SILENT_WAV_DATA_URI;
+        audio.setAttribute('playsinline', '');
+        audio.setAttribute('webkit-playsinline', '');
+        audio.preload = 'auto';
+        this.silentAudioEl = audio;
+      }
+      const p = this.silentAudioEl.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          this.mediaChannelUnlocked = true;
+        }).catch(() => {});
+      } else {
+        this.mediaChannelUnlocked = true;
+      }
+    } catch (_) {}
+  }
+
   ensure() {
     if (this.mode === 'mute') return null;
+    this.unlockMediaChannel();
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
