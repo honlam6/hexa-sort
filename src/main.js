@@ -136,7 +136,7 @@ function closeSoundMenu() {
 }
 
 function isCheatActive() {
-  return DEBUG_ALLOWED && store.data.cheat.unlocked;
+  return store.data.cheat.unlocked;
 }
 
 function isInfBoosters() {
@@ -367,9 +367,9 @@ function initGameWithConfig(cfg) {
     const stride = Math.max(1, Math.floor(sortedByCenter.length / (cfg.lockCount * 2)));
     for (let i = 0; i < cfg.lockCount && i * stride < sortedByCenter.length; i++) {
       const cell = sortedByCenter[i * stride];
-      const ratio = Math.min(0.82, 0.2 + i * 0.11);
+      const ratio = Math.min(0.75, 0.12 + i * 0.12);
       const threshold = Math.round((cfg.goal * ratio) / 5) * 5;
-      cell.unlockGoal = Math.max(15, threshold);
+      cell.unlockGoal = Math.max(10, threshold);
     }
   }
 
@@ -1366,7 +1366,6 @@ let secretTapCount = 0;
 let secretTapTimer = null;
 
 document.getElementById('goal-pill').addEventListener('click', () => {
-  if (!DEBUG_ALLOWED) return;
   secretTapCount++;
   clearTimeout(secretTapTimer);
   secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1600);
@@ -1376,13 +1375,13 @@ document.getElementById('goal-pill').addEventListener('click', () => {
     store.save();
     updateHUD();
     sound.unlock();
-    showToast('👑 开发者调试模式已开启');
+    showToast('👑 隐藏开挂模式已开启');
     modalCheat.classList.add('open');
   }
 });
 
 btnCheat.addEventListener('click', () => {
-  if (!DEBUG_ALLOWED) return;
+  if (!isCheatActive()) return;
   closeSoundMenu();
   updateHUD();
   modalCheat.classList.add('open');

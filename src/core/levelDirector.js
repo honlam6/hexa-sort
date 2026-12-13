@@ -145,27 +145,29 @@ export function getLevelConfig(level) {
   const wavePos = ((level - 1) % 10) + 1;
   const isBoss = level >= 10 && wavePos === 10;
   const isChallenge = level >= 5 && wavePos === 5;
-  const waveMult = isBoss ? 1.15 : isChallenge ? 1.08 : (wavePos <= 2 && level > 10 ? 0.92 : 1.0);
+  const waveMult = isBoss ? 1.12 : isChallenge ? 1.06 : (wavePos <= 2 && level > 10 ? 0.90 : 1.0);
 
-  // 颜色节奏：前 3 关上手，33 关起引入第 8 色
-  const colorCount = level === 1 ? 4
-    : level <= 3 ? 5
-    : level <= 8 ? 6
+  // 颜色数量同时受关卡进度与棋盘容量约束：避免小棋盘硬塞 7~8 色造成无解死局
+  const maxColorsByBoard = cellCount <= 24 ? 6 : cellCount <= 30 ? 7 : 8;
+  const targetColors = level === 1 ? 4
+    : level <= 4 ? 5
+    : level <= 11 ? 6
     : level <= 32 ? 7
     : 8;
+  const colorCount = Math.min(targetColors, maxColorsByBoard);
 
-  // 目标消除数：与棋盘容量及波浪节奏挂钩，封顶 210
-  const baseGoal = 40 + Math.min(level * 9, 130) + Math.round(cellCount * 0.9);
-  const goal = Math.max(45, Math.min(210, Math.round((baseGoal * waveMult) / 5) * 5));
+  // 平缓递进的目标消除数：Lv1=50, Lv10≈115, Lv30≈155, Lv80+ 封顶 200
+  const baseGoal = 40 + Math.min(level * 4.5, 115) + Math.round(cellCount * 0.75);
+  const goal = Math.max(45, Math.min(200, Math.round((baseGoal * waveMult) / 5) * 5));
 
-  // 锁定格数量：确保至少保留 55% 以上解锁格，防止开局过挤
-  const rawLocks = level < 3 ? 0 : Math.min(9, 2 + Math.floor(cellCount / 10) + (isBoss ? 2 : isChallenge ? 1 : 0));
-  const lockCount = Math.min(rawLocks, Math.floor(cellCount * 0.32));
+  // 锁定格数量：控制在 22% 以内且最多 6 个，保证开局有足够周转空间
+  const rawLocks = level < 3 ? 0 : Math.min(6, 1 + Math.floor(cellCount / 10) + (isBoss ? 1 : 0));
+  const lockCount = Math.min(rawLocks, Math.floor(cellCount * 0.22));
 
-  // 开局筹码数：严格保证至少留出 5 个以上空格
+  // 开局筹码数：严格保证至少留出 7 个以上空格
   const openAfterLocks = cellCount - lockCount;
-  const maxStarter = Math.max(2, openAfterLocks - Math.max(5, Math.floor(openAfterLocks * 0.45)));
-  const starterRatio = Math.min(0.42, 0.28 + cycle * 0.03 + (isBoss ? 0.05 : 0));
+  const maxStarter = Math.max(2, openAfterLocks - Math.max(7, Math.floor(openAfterLocks * 0.55)));
+  const starterRatio = Math.min(0.35, 0.24 + cycle * 0.02 + (isBoss ? 0.04 : 0));
   const starterCount = level === 1
     ? 3
     : Math.min(maxStarter, Math.max(3, Math.floor(openAfterLocks * starterRatio)));
@@ -196,11 +198,11 @@ export function getDailyConfig(dateStr) {
   const coords = shape.build();
   const cellCount = coords.length;
 
-  const colorCount = 7;
-  const goal = Math.min(180, Math.max(95, Math.round((70 + cellCount * 2.1) / 5) * 5));
-  const lockCount = Math.min(6, Math.max(2, Math.floor(cellCount / 9)));
+  const colorCount = cellCount <= 22 ? 6 : 7;
+  const goal = Math.min(165, Math.max(90, Math.round((65 + cellCount * 1.9) / 5) * 5));
+  const lockCount = Math.min(5, Math.max(2, Math.floor(cellCount / 10)));
   const openAfterLocks = cellCount - lockCount;
-  const starterCount = Math.min(Math.max(4, Math.floor(openAfterLocks * 0.36)), openAfterLocks - 5);
+  const starterCount = Math.min(Math.max(4, Math.floor(openAfterLocks * 0.30)), openAfterLocks - 7);
 
   return {
     level: 0,
@@ -225,15 +227,15 @@ export function generateTrayStack({ colorCount, level, preferColors, luckyMode, 
     return Array(count).fill(c);
   }
 
-  // 随关卡动态演变的 1/2/3 层概率：前几关单色多，后期混色增多
-  const lvlFactor = Math.min(1, Math.max(0, (level - 1) / 30));
-  const pSingle = 0.48 - lvlFactor * 0.18; // 0.48 -> 0.30
-  const pDouble = 0.42 + lvlFactor * 0.08; // 0.42 -> 0.50
+  // 随关卡动态演变的 1/2/3 层概率：控制三层混色比例，保证策略空间而非纯靠运气
+  const lvlFactor = Math.min(1, Math.max(0, (level - 1) / 35));
+  const pSingle = 0.50 - lvlFactor * 0.14; // 0.50 -> 0.36
+  const pDouble = 0.42 + lvlFactor * 0.08; // 0.42 -> 0.50 (三色上限 0.14)
   const roll = rng();
   const bands = roll < pSingle ? 1 : roll < pSingle + pDouble ? 2 : 3;
 
-  // 残局防纯运气死局：剩余空格 <= 2 时大幅提高顶色匹配概率
-  const matchProb = emptyCount <= 2 ? 0.85 : emptyCount <= 4 ? 0.68 : 0.35;
+  // 残局防纯运气死局：剩余空格紧缺时提高顶色匹配概率
+  const matchProb = emptyCount <= 3 ? 0.88 : emptyCount <= 6 ? 0.65 : 0.42;
 
   const stack = [];
   const used = new Set();
