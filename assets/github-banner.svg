@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="ban-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#222a47" />
+      <stop offset="55%" stop-color="#2f3b63" />
+      <stop offset="100%" stop-color="#192038" />
+    </linearGradient>
+    <radialGradient id="ban-glow1" cx="72%" cy="46%" r="42%">
+      <stop offset="0%" stop-color="#ffd56b" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#ffd56b" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="ban-glow2" cx="25%" cy="30%" r="40%">
+      <stop offset="0%" stop-color="#64d2ff" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#64d2ff" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="ban-hex" width="76" height="65.8" patternUnits="userSpaceOnUse">
+      <path d="M19 0 L57 0 L76 32.9 L57 65.8 L19 65.8 L0 32.9 Z" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1.2" />
+    </pattern>
+    <linearGradient id="t-red" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff8a8a" />
+      <stop offset="100%" stop-color="#e53955" />
+    </linearGradient>
+    <linearGradient id="t-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff099" />
+      <stop offset="100%" stop-color="#f59f00" />
+    </linearGradient>
+    <linearGradient id="t-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7cd4ff" />
+      <stop offset="100%" stop-color="#2b6ef2" />
+    </linearGradient>
+    <linearGradient id="t-green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7ef7c7" />
+      <stop offset="100%" stop-color="#19b879" />
+    </linearGradient>
+    <linearGradient id="t-purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d2a8ff" />
+      <stop offset="100%" stop-color="#7c4dff" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#ban-bg)" />
+  <rect width="1280" height="640" fill="url(#ban-hex)" />
+  <rect width="1280" height="640" fill="url(#ban-glow1)" />
+  <rect width="1280" height="640" fill="url(#ban-glow2)" />
+
+  <!-- Left Title Block -->
+  <g transform="translate(88, 152)">
+    <rect x="0" y="0" width="232" height="38" rx="19" fill="#ffffff" fill-opacity="0.11" stroke="#ffe066" stroke-opacity="0.45" stroke-width="1.5" />
+    <text x="116" y="25" text-anchor="middle" fill="#ffe785" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="16" font-weight="700">Zero-Ad PWA · Open Source</text>
+
+    <text x="0" y="116" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="68" font-weight="900" letter-spacing="1">Hexa Sort</text>
+    <text x="0" y="176" fill="#ffd966" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="38" font-weight="800">六边形消除 · 边玩边记词</text>
+
+    <text x="0" y="232" fill="#d3defa" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="22" font-weight="500">2.5D 丝滑堆叠消除 · 麻将清脆音效 · CET-4/6 单词小测</text>
+
+    <!-- Feature chips -->
+    <g transform="translate(0, 272)" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" font-size="16" font-weight="700">
+      <rect x="0" y="0" width="144" height="40" rx="12" fill="#ffffff" fill-opacity="0.1" />
+      <text x="72" y="26" text-anchor="middle" fill="#eef4ff">零构建静态部署</text>
+
+      <rect x="160" y="0" width="146" height="40" rx="12" fill="#ffffff" fill-opacity="0.1" />
+      <text x="233" y="26" text-anchor="middle" fill="#eef4ff">满盘救场 &amp; 撤销</text>
+
+      <rect x="322" y="0" width="146" height="40" rx="12" fill="#ffffff" fill-opacity="0.1" />
+      <text x="395" y="26" text-anchor="middle" fill="#eef4ff">每日挑战 &amp; 离线</text>
+    </g>
+  </g>
+
+  <!-- Right 2.5D Hex Cluster Showcase -->
+  <g transform="translate(815, 118)">
+    <!-- Board base shadow -->
+    <ellipse cx="185" cy="340" rx="195" ry="72" fill="#0d1224" opacity="0.55" />
+
+    <!-- Bottom hex sockets -->
+    <g fill="#2b375c" stroke="#5c71b0" stroke-width="2.5">
+      <polygon points="185,120 265,160 265,240 185,280 105,240 105,160" />
+      <polygon points="90,175 170,215 170,295 90,335 10,295 10,215" />
+      <polygon points="280,175 360,215 360,295 280,335 200,295 200,215" />
+      <polygon points="185,230 265,270 265,350 185,390 105,350 105,270" />
+    </g>
+
+    <!-- Red stack (left) -->
+    <g transform="translate(0, -14)">
+      <polygon points="90,200 158,234 158,292 90,326 22,292 22,234" fill="#b5223c" />
+      <polygon points="90,186 158,220 158,278 90,312 22,278 22,220" fill="#d42b47" />
+      <polygon points="90,172 158,206 158,264 90,298 22,264 22,206" fill="url(#t-red)" stroke="#ffd1da" stroke-width="2" />
+    </g>
+
+    <!-- Blue stack (right) -->
+    <g transform="translate(0, -24)">
+      <polygon points="280,200 348,234 348,292 280,326 212,292 212,234" fill="#1849ad" />
+      <polygon points="280,184 348,218 348,276 280,310 212,276 212,218" fill="#225ed6" />
+      <polygon points="280,168 348,202 348,260 280,294 212,260 212,202" fill="#2e74ff" />
+      <polygon points="280,152 348,186 348,244 280,278 212,244 212,186" fill="url(#t-blue)" stroke="#d4f0ff" stroke-width="2" />
+    </g>
+
+    <!-- Green stack (back center) -->
+    <g transform="translate(0, -34)">
+      <polygon points="185,134 253,168 253,226 185,260 117,226 117,168" fill="#0d8756" />
+      <polygon points="185,118 253,152 253,210 185,244 117,210 117,152" fill="#14a86d" />
+      <polygon points="185,102 253,136 253,194 185,228 117,194 117,136" fill="url(#t-green)" stroke="#d6ffee" stroke-width="2" />
+    </g>
+
+    <!-- Gold & Purple hero stack (front center) -->
+    <g transform="translate(0, -10)">
+      <polygon points="185,256 253,290 253,348 185,382 117,348 117,290" fill="#5e32cc" />
+      <polygon points="185,240 253,274 253,332 185,366 117,332 117,274" fill="url(#t-purple)" />
+      <polygon points="185,224 253,258 253,316 185,350 117,316 117,258" fill="#d98200" />
+      <polygon points="185,208 253,242 253,300 185,334 117,300 117,242" fill="url(#t-gold)" stroke="#fff7c2" stroke-width="2.5" />
+    </g>
+
+    <!-- Flying merge arc + glowing floating tile -->
+    <path d="M90 160 Q190 10 280 124" fill="none" stroke="#ffe66d" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round" opacity="0.85" />
+    <g transform="translate(155, 22) rotate(-12)">
+      <polygon points="44,0 82,20 82,56 44,76 6,56 6,20" fill="url(#t-gold)" stroke="#fffbe0" stroke-width="2.5" />
+    </g>
+
+    <!-- Sparkles -->
+    <path d="M40 86 l4 12 l12 4 l-12 4 l-4 12 l-4 -12 l-12 -4 l12 -4 z" fill="#ffe66d" />
+    <path d="M352 72 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 l9 -3 z" fill="#7ef7c7" />
+    <circle cx="330" cy="360" r="5" fill="#ff8fb8" opacity="0.85" />
+  </g>
+</svg>

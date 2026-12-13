@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="bg-core" cx="50%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#4b5a8a" />
+      <stop offset="48%" stop-color="#2c3658" />
+      <stop offset="100%" stop-color="#192038" />
+    </radialGradient>
+    <radialGradient id="glow-gold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd56b" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ffd56b" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-cyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#64d2ff" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#64d2ff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-violet" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#b78aff" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#b78aff" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="hex-grid" width="96" height="83.14" patternUnits="userSpaceOnUse">
+      <path d="M24 0 L72 0 L96 41.57 L72 83.14 L24 83.14 L0 41.57 Z" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1.2" />
+    </pattern>
+  </defs>
+
+  <rect width="800" height="1400" fill="url(#bg-core)" />
+  <rect width="800" height="1400" fill="url(#hex-grid)" />
+
+  <!-- Soft ambient aurora orbs -->
+  <circle cx="150" cy="240" r="290" fill="url(#glow-violet)" />
+  <circle cx="670" cy="360" r="260" fill="url(#glow-cyan)" />
+  <circle cx="400" cy="1080" r="340" fill="url(#glow-gold)" />
+
+  <!-- Decorative translucent floating hexes -->
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="102,158 134,176 134,212 102,230 70,212 70,176" stroke-opacity="0.12" stroke-width="2" fill="#8fa8ff" fill-opacity="0.05" />
+    <polygon points="690,190 732,214 732,262 690,286 648,262 648,214" stroke-opacity="0.1" stroke-width="2" fill="#64d2ff" fill-opacity="0.04" />
+    <polygon points="96,1120 132,1140 132,1182 96,1202 60,1182 60,1140" stroke-opacity="0.1" stroke-width="2" fill="#ffd56b" fill-opacity="0.04" />
+    <polygon points="712,1020 742,1037 742,1071 712,1088 682,1071 682,1037" stroke-opacity="0.12" stroke-width="2" fill="#ff85d0" fill-opacity="0.05" />
+  </g>
+
+  <!-- Subtle twinkling stars -->
+  <g fill="#fff8d6" fill-opacity="0.45">
+    <circle cx="184" cy="132" r="2.2" />
+    <circle cx="614" cy="148" r="1.8" />
+    <circle cx="728" cy="482" r="2.4" />
+    <circle cx="72" cy="540" r="1.8" />
+    <circle cx="144" cy="968" r="2.2" />
+    <circle cx="662" cy="912" r="2" />
+    <circle cx="422" cy="96" r="1.6" />
+    <path d="M620 288 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 l9 -3 z" fill-opacity="0.32" />
+    <path d="M136 336 l2.4 7.2 l7.2 2.4 l-7.2 2.4 l-2.4 7.2 l-2.4 -7.2 l-7.2 -2.4 l7.2 -2.4 z" fill-opacity="0.28" />
+  </g>
+</svg>

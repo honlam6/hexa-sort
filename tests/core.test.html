@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hexa Sort · 核心引擎自动化测试</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: #1a2138;
+      color: #eef3ff;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", monospace;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    .summary {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin: 14px 0 20px;
+      font-weight: 800;
+      background: rgba(255,255,255,0.08);
+    }
+    .summary.ok { background: rgba(46, 204, 113, 0.22); color: #9effc2; }
+    .summary.fail { background: rgba(255, 82, 82, 0.22); color: #ffb3b3; }
+    .case {
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+    }
+    .pass { color: #74f5a1; font-weight: 800; }
+    .err { color: #ff8e8e; font-weight: 800; }
+    pre {
+      margin: 6px 0 0;
+      color: #ffd0d0;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Hexa Sort · 核心模块自动化测试</h1>
+    <div id="summary" class="summary">正在运行测试…</div>
+    <div id="results"></div>
+  </div>
+
+  <script type="module">
+    import { keyOf, hexDist, mulberry32, dateKeyToSeed } from '../src/core/hexMath.js';
+    import { getLevelConfig, getDailyConfig, generateTrayStack } from '../src/core/levelDirector.js';
+    import {
+      getTopColor,
+      getTopRunCount,
+      findBestMergePair,
+      findClearableCells,
+      evaluateBoardOutcome
+    } from '../src/core/mergeEngine.js';
+    import { UndoManager } from '../src/core/undoManager.js';
+    import { createDefaultSave, sanitizeSave, GameStore } from '../src/storage/store.js';
+    import { parseCustomWordText, loadWordBank } from '../src/quiz/bankLoader.js';
+
+    const resultsEl = document.getElementById('results');
+    const summaryEl = document.getElementById('summary');
+    const tests = [];
+
+    function test(name, fn) {
+      tests.push({ name, fn });
+    }
+
+    function assert(cond, msg = 'Assertion failed') {
+      if (!cond) throw new Error(msg);
+    }
+
+    function assertEqual(actual, expected, msg = '') {
+      if (actual !== expected) {
+        throw new Error(`${msg} expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+      }
+    }
+
+    function makeCell(q, r, stack = [], unlockGoal = 0) {
+      return { q, r, key: keyOf(q, r), stack: [...stack], unlockGoal };
+    }
+
+    function mapOf(list) {
+      const m = new Map();
+      for (const c of list) m.set(c.key, c);
+      return m;
+    }
+
+    // 1. Hex math
+    test('hexMath: 轴坐标距离与确定性随机数', () => {
+      assertEqual(hexDist(2, -1), 2);
+      assertEqual(hexDist(-1, 2), 2);
+      assertEqual(hexDist(2, 2), 4);
+      const r1 = mulberry32(dateKeyToSeed('2026-12-13'));
+      const r2 = mulberry32(dateKeyToSeed('2026-12-13'));
+      assertEqual(r1(), r2(), '同日期种子应输出一致');
+    });
+
+    // 2. Level Director & ergonomic cap
+    test('levelDirector: 关卡难度曲线与每日挑战确定性', () => {
+      const lv1 = getLevelConfig(1);
+      const lv55 = getLevelConfig(55);
+      const lv100 = getLevelConfig(100);
+      assert(lv1.colorCount <= lv55.colorCount, '高关颜色数应不低于第 1 关');
+      assert(lv100.coords.length <= 39, `棋盘格子数应控制在移动端舒适上限内，实际为 ${lv100.coords.length}`);
+      const d1 = getDailyConfig('2026-12-13');
+      const d2 = getDailyConfig('2026-12-13');
+      assertEqual(d1.shapeName, d2.shapeName);
+      assertEqual(d1.goal, d2.goal);
+    });
+
+    // 3. Merge engine: 3-in-a-row priority & clear threshold
+    test('mergeEngine: 刚落子三连同色优先收拢与满 10 消除检测', () => {
+      const a = makeCell(-1, 0, [0, 1, 1]);
+      const b = makeCell(0, 0, [1, 1]); // 刚落子
+      const c = makeCell(1, 0, [2, 1, 1, 1]);
+      const cells = mapOf([a, b, c]);
+      const pair = findBestMergePair(cells, new Set([b.key]));
+      assert(pair !== null, '应检测到可合并对');
+      assertEqual(pair.receiver.key, b.key, '优先集合中的格子应作为接收方');
+
+      const clearCell = makeCell(0, 0, Array(10).fill(3));
+      const clearable = findClearableCells(mapOf([clearCell]));
+      assertEqual(clearable.length, 1, '顶层连续 10 片应触发消除');
+      assertEqual(getTopColor(clearCell.stack), 3);
+      assertEqual(getTopRunCount(clearCell.stack), 10);
+    });
+
+    // 4. Full-board bug fix: RESCUE_AVAILABLE vs LOST
+    test('evaluateBoardOutcome: 满盘有道具/可撤销时触发救场，无路可走时判负', () => {
+      const fullCells = mapOf([
+        makeCell(0, 0, [0, 0]),
+        makeCell(1, 0, [1, 1]),
+        makeCell(0, 1, [2, 2])
+      ]);
+      const tray = [{ stack: [0, 1] }, null, null];
+
+      const resWithHammer = evaluateBoardOutcome({
+        cells: fullCells,
+        tray,
+        score: 10,
+        goal: 50,
+        boosters: { hammer: 1, swap: 0, refresh: 2 },
+        canUndo: false,
+        undoLeft: 0
+      });
+      assertEqual(resWithHammer.status, 'RESCUE_AVAILABLE', '满盘但有锤子应进入救场提示');
+      assertEqual(resWithHammer.options.hammer, true);
+      assertEqual(resWithHammer.options.swap, false);
+
+      const resWithUndo = evaluateBoardOutcome({
+        cells: fullCells,
+        tray,
+        score: 10,
+        goal: 50,
+        boosters: { hammer: 0, swap: 0, refresh: 3 },
+        canUndo: true,
+        undoLeft: 1
+      });
+      assertEqual(resWithUndo.status, 'RESCUE_AVAILABLE', '满盘但可撤销应进入救场提示');
+      assertEqual(resWithUndo.options.undo, true);
+
+      const resLost = evaluateBoardOutcome({
+        cells: fullCells,
+        tray,
+        score: 10,
+        goal: 50,
+        boosters: { hammer: 0, swap: 0, refresh: 3 }, // 刷新不能救满盘
+        canUndo: false,
+        undoLeft: 0
+      });
+      assertEqual(resLost.status, 'LOST', '满盘且无锤子/交换/撤销时必须明确判负');
+    });
+
+    // 5. Full-board with pending merge must resolve first
+    test('evaluateBoardOutcome: 满盘但仍有可合并对时优先结算而非误判失败', () => {
+      const fullCells = mapOf([
+        makeCell(0, 0, [0, 0]),
+        makeCell(1, 0, [0, 0])
+      ]);
+      const res = evaluateBoardOutcome({
+        cells: fullCells,
+        tray: [null, null, null],
+        score: 10,
+        goal: 50,
+        boosters: { hammer: 0, swap: 0, refresh: 0 }
+      });
+      assertEqual(res.status, 'NEEDS_RESOLVE');
+    });
+
+    // 6. UndoManager snapshot isolation
+    test('UndoManager: 快照深拷贝隔离与出栈恢复', () => {
+      const um = new UndoManager(3);
+      const cells = mapOf([makeCell(0, 0, [1, 2])]);
+      um.push({
+        cells,
+        tray: [{ stack: [3, 3] }, null, null],
+        score: 12,
+        boosters: { hammer: 2, swap: 2, refresh: 2 },
+        combo: 1
+      });
+      // 修改原数据不应污染快照
+      cells.get(keyOf(0, 0)).stack.push(9);
+      const snap = um.pop();
+      assertEqual(snap.cells[0][1].length, 2, '快照应深拷贝隔离后续修改');
+      assertEqual(snap.score, 12);
+    });
+
+    // 7. Store defaults & backup/restore
+    test('GameStore: 默认 CET-4 / 3 词 / 15 分钟配置与存档导入导出', () => {
+      const def = createDefaultSave();
+      assertEqual(def.settings.quiz.enabled, true, '默认应开启单词小测');
+      assertEqual(def.settings.quiz.bankId, 'cet4', '默认词库应为 CET-4');
+      assertEqual(def.settings.quiz.questionCount, 3, '默认每次应为 3 词');
+      assertEqual(def.settings.quiz.intervalMinutes, 15, '默认间隔应为 15 分钟');
+      assertEqual(def.settings.quiz.strictMode, false, '默认应为友好学习模式');
+
+      const sanitized = sanitizeSave({
+        settings: { quiz: { intervalMinutes: 999, questionCount: 0 } }
+      });
+      assertEqual(sanitized.settings.quiz.intervalMinutes, 180, '超限分钟数应被安全钳位');
+      assertEqual(sanitized.settings.quiz.questionCount, 1, '超限题数应被安全钳位');
+
+      const store = new GameStore();
+      store.data.progress.level = 18;
+      const exported = store.exportBackupString();
+      const store2 = new GameStore();
+      store2.importBackupString(exported);
+      assertEqual(store2.data.progress.level, 18, '导出再导入应完整保留进度');
+    });
+
+    // 8. Custom word bank parser & bankLoader
+    test('bankLoader: 自定义词库解析（文本与 JSON）及 CET-4 词库加载', async () => {
+      const parsedText = parseCustomWordText('apple|苹果\nbanana\t香蕉\ncherry - 樱桃\napple|重复项');
+      assertEqual(parsedText.length, 3, '应解析 3 个去重单词');
+      assertEqual(parsedText[0][0], 'apple');
+
+      const parsedJson = parseCustomWordText('[["vivid","生动的"],["keen","敏锐的"]]');
+      assertEqual(parsedJson.length, 2);
+
+      const cet4 = await loadWordBank('cet4');
+      assert(cet4.words.length >= 20, `CET-4 词库应正常加载，当前 ${cet4.words.length} 词`);
+    });
+
+    // 9. Smart tray mercy when board is tight
+    test('levelDirector: 棋盘紧张时托盘生成不越界', () => {
+      const cfg = getLevelConfig(12);
+      const stack = generateTrayStack({
+        colorCount: cfg.colorCount,
+        level: cfg.level,
+        preferColors: [0, 1],
+        luckyMode: false,
+        emptyCount: 2
+      });
+      assert(stack.length >= 2 && stack.length <= 9, `托盘叠片高度应在合理范围内，实际为 ${stack.length}`);
+    });
+
+    // Run all tests
+    let passed = 0;
+    let failed = 0;
+    for (const t of tests) {
+      const div = document.createElement('div');
+      div.className = 'case';
+      try {
+        await t.fn();
+        passed++;
+        div.innerHTML = `<span>${t.name}</span><span class="pass">PASS</span>`;
+      } catch (err) {
+        failed++;
+        div.innerHTML = `<div><div>${t.name}</div><pre>${err.stack || err.message}</pre></div><span class="err">FAIL</span>`;
+      }
+      resultsEl.appendChild(div);
+    }
+
+    summaryEl.textContent = `测试完成：${passed} 通过，${failed} 失败（共 ${tests.length} 项）`;
+    summaryEl.className = 'summary ' + (failed === 0 ? 'ok' : 'fail');
+  </script>
+</body>
+</html>

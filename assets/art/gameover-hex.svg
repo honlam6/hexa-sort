@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 110">
+  <defs>
+    <radialGradient id="go-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="go-hex" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9ca8d8" />
+      <stop offset="100%" stop-color="#5a6799" />
+    </linearGradient>
+  </defs>
+  <circle cx="70" cy="56" r="46" fill="url(#go-glow)" />
+  <!-- Stacked friendly hexes -->
+  <polygon points="70,22 100,39 100,73 70,90 40,73 40,39" fill="url(#go-hex)" stroke="#d8e0ff" stroke-width="2.2" />
+  <!-- Cute determined expression -->
+  <circle cx="58" cy="52" r="4" fill="#232b47" />
+  <circle cx="82" cy="52" r="4" fill="#232b47" />
+  <path d="M60 68 Q70 62 80 68" fill="none" stroke="#232b47" stroke-width="3.5" stroke-linecap="round" />
+  <!-- Encouraging retry arrow -->
+  <path d="M98 28 A14 14 0 1 1 108 46" fill="none" stroke="#ffe066" stroke-width="4" stroke-linecap="round" />
+  <polygon points="103,20 112,30 98,31" fill="#ffe066" />
+</svg>

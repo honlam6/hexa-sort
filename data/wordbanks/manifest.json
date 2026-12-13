@@ -1,0 +1,29 @@
+{
+  "defaultBank": "cet4",
+  "banks": [
+    {
+      "id": "cet4",
+      "name": "大学英语四级（CET-4）",
+      "shortName": "CET-4 四级",
+      "description": "默认推荐 · 实用高频核心词",
+      "path": "./data/wordbanks/cet4.json",
+      "count": 363
+    },
+    {
+      "id": "cet6",
+      "name": "大学英语六级（CET-6）",
+      "shortName": "CET-6 六级",
+      "description": "进阶高频词 · 提升阅读与表达",
+      "path": "./data/wordbanks/cet6.json",
+      "count": 221
+    },
+    {
+      "id": "kaoyan",
+      "name": "考研核心词汇",
+      "shortName": "考研核心",
+      "description": "460 个考研大纲进阶高难词",
+      "path": "./data/wordbanks/kaoyan.json",
+      "count": 460
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 110">
+  <defs>
+    <radialGradient id="res-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff9a5a" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#ff9a5a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ring-r" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff7a7a" />
+      <stop offset="100%" stop-color="#e53955" />
+    </linearGradient>
+    <linearGradient id="ring-w" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#dce7ff" />
+    </linearGradient>
+  </defs>
+  <circle cx="70" cy="56" r="48" fill="url(#res-glow)" />
+  <!-- Lifebuoy outer ring -->
+  <circle cx="70" cy="56" r="34" fill="none" stroke="url(#ring-w)" stroke-width="15" />
+  <!-- 4 Coral stripes -->
+  <path d="M56 25 A34 34 0 0 1 84 25" fill="none" stroke="url(#ring-r)" stroke-width="15.5" />
+  <path d="M56 87 A34 34 0 0 0 84 87" fill="none" stroke="url(#ring-r)" stroke-width="15.5" />
+  <path d="M39 42 A34 34 0 0 0 39 70" fill="none" stroke="url(#ring-r)" stroke-width="15.5" />
+  <path d="M101 42 A34 34 0 0 1 101 70" fill="none" stroke="url(#ring-r)" stroke-width="15.5" />
+  <!-- Center golden hex badge -->
+  <polygon points="70,40 84,48 84,64 70,72 56,64 56,48" fill="#ffd43b" stroke="#fff7cc" stroke-width="2" />
+  <path d="M70 48 v10 M70 62 v2" stroke="#5b3400" stroke-width="3.5" stroke-linecap="round" />
+  <!-- Sparkles -->
+  <path d="M26 24 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" fill="#ffe66d" />
+  <path d="M114 26 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" fill="#7cd4ff" />
+</svg>

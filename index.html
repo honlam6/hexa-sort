@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="六边形消除" />
+  <meta name="theme-color" content="#394466" />
+  <meta name="description" content="零广告纯享版 2.5D 六边形堆叠消除 PWA 小游戏，支持麻将清脆音效、满盘救场、每日挑战与可配置四六级/考研单词学习模式。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="六边形消除 · Hexa Sort（边玩边记词）" />
+  <meta property="og:description" content="零广告、零构建的 2.5D 六边形堆叠消除小游戏，内置 CET-4/CET-6/考研/自定义词库防沉迷小测与每日挑战。" />
+  <meta property="og:image" content="./assets/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <title>六边形消除 · Hexa Sort</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <div class="hud-top">
+      <div class="hud-left">
+        <button id="btn-sound" class="icon-btn" aria-label="切换音效" title="切换音效">
+          <span id="sound-badge-icon">🀄</span>
+        </button>
+        <button id="btn-settings" class="icon-btn" aria-label="设置与词库" title="设置与词库">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button id="btn-cheat" class="icon-btn cheat-btn" aria-label="调试面板" title="调试面板">👑</button>
+
+        <!-- Sound Mode Popover -->
+        <div id="sound-menu" class="sound-menu">
+          <button class="sound-opt" data-mode="mahjong" type="button">
+            <span class="sound-opt-left"><span>🀄</span><span>麻将清脆风</span></span>
+            <span class="check">✓</span>
+          </button>
+          <button class="sound-opt" data-mode="marimba" type="button">
+            <span class="sound-opt-left"><span>🎵</span><span>木质马林巴</span></span>
+            <span class="check">✓</span>
+          </button>
+          <button class="sound-opt" data-mode="bubble" type="button">
+            <span class="sound-opt-left"><span>💧</span><span>清透水滴风</span></span>
+            <span class="check">✓</span>
+          </button>
+          <button class="sound-opt" data-mode="mute" type="button">
+            <span class="sound-opt-left"><span>🔇</span><span>纯静音</span></span>
+            <span class="check">✓</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div id="goal-pill" class="goal-pill" title="目标进度">
+          <div id="goal-fill" class="goal-fill"></div>
+          <div class="goal-content">
+            <span class="rainbow-hex"></span>
+            <span id="goal-text">0 / 45</span>
+          </div>
+        </div>
+        <div class="level-row">
+          <button id="btn-levels" class="level-badge" type="button"><span id="level-label">关卡 1</span> ▾</button>
+          <span id="shape-label">经典蜂巢</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-help" class="icon-btn" aria-label="玩法说明" title="玩法说明">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </button>
+        <button id="btn-restart" class="icon-btn" aria-label="重玩本关" title="重玩本关">
+          <svg viewBox="0 0 24 24">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Booster Mode Banner -->
+    <div id="mode-banner">
+      <span id="mode-text">点击任意筹码堆将其砸碎</span>
+      <button id="btn-cancel-mode" class="cancel-mode-btn" type="button">取消</button>
+    </div>
+
+    <!-- Interactive Canvas Stage -->
+    <div class="stage-wrap">
+      <canvas id="game-canvas"></canvas>
+    </div>
+
+    <!-- Bottom Boosters (Undo + Hammer + Swap + Refresh) -->
+    <div class="booster-bar">
+      <button id="booster-undo" class="booster-btn" type="button">
+        <img class="booster-img" src="./assets/icons/booster-undo.svg" alt="撤销" />
+        <span class="booster-label">撤销</span>
+        <span id="count-undo" class="booster-count">3</span>
+      </button>
+      <button id="booster-hammer" class="booster-btn" type="button">
+        <img class="booster-img" src="./assets/icons/booster-hammer.svg" alt="锤子" />
+        <span class="booster-label">锤子</span>
+        <span id="count-hammer" class="booster-count">3</span>
+      </button>
+      <button id="booster-swap" class="booster-btn" type="button">
+        <img class="booster-img" src="./assets/icons/booster-swap.svg" alt="交换" />
+        <span class="booster-label">交换</span>
+        <span id="count-swap" class="booster-count">3</span>
+      </button>
+      <button id="booster-refresh" class="booster-btn" type="button">
+        <img class="booster-img" src="./assets/icons/booster-refresh.svg" alt="刷新" />
+        <span class="booster-label">刷新</span>
+        <span id="count-refresh" class="booster-count">3</span>
+      </button>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+
+  <!-- SW Update Banner -->
+  <div id="update-banner">
+    <span>发现新版本</span>
+    <button id="btn-apply-update" type="button">立即刷新</button>
+  </div>
+
+  <!-- Full-Board Rescue Prompt Modal -->
+  <div id="modal-rescue" class="modal-backdrop">
+    <div class="modal-card" style="border-color: rgba(255,212,38,0.55);">
+      <div class="modal-art-wrap"><img class="modal-art" src="./assets/art/rescue-lifebuoy.svg" alt="救场提示" /></div>
+      <div class="modal-title">棋盘已满 · 还能救场！</div>
+      <div id="rescue-sub" class="modal-sub">所有空位都已占满，可以直接使用道具或撤销一步来腾出空间。</div>
+      <div class="modal-actions">
+        <button id="btn-rescue-hammer" class="btn-warn" type="button">🔨 用锤子敲掉一格</button>
+        <button id="btn-rescue-swap" class="btn-warn" type="button">🖐️ 用交换凑出连消</button>
+        <button id="btn-rescue-undo" class="btn-primary" type="button">↩️ 撤销上一步</button>
+        <button id="btn-rescue-restart" class="btn-secondary" type="button">🔄 重新挑战本关</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory / Game Over Modal -->
+  <div id="modal-result" class="modal-backdrop">
+    <div class="modal-card">
+      <div id="res-emoji" class="modal-art-wrap"><img id="res-art" class="modal-art" src="./assets/art/victory-trophy.svg" alt="结算" /></div>
+      <div id="res-title" class="modal-title">关卡完成！</div>
+      <div id="res-sub" class="modal-sub">太丝滑了，所有目标筹码都已消除。</div>
+      <div id="res-reward" class="reward-chip" style="display:none;">🎁 过关奖励：随机道具 +1</div>
+      <div class="modal-actions">
+        <button id="btn-res-primary" class="btn-primary" type="button">下一关</button>
+        <button id="btn-res-secondary" class="btn-secondary" type="button">重玩本关</button>
+        <button id="btn-res-levels" class="btn-secondary" type="button" style="display:none;">返回选关</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-title" style="margin-bottom:10px;">⚙️ 设置与单词学习</div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">基础与辅助</div>
+        <div class="setting-list">
+          <div class="setting-row">
+            <div>
+              <div class="setting-row-title">📳 触感震动</div>
+              <div class="setting-row-desc">落子、消除与解锁时轻微震动</div>
+            </div>
+            <button id="set-haptics" class="toggle-pill" type="button" aria-label="触感震动"></button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-row-title">💠 色弱图案辅助</div>
+              <div class="setting-row-desc">在筹码顶面叠加几何图案，区分更轻松</div>
+            </div>
+            <button id="set-colorblind" class="toggle-pill" type="button" aria-label="色弱图案辅助"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">📖 边玩边记单词（防沉迷）</div>
+        <div class="setting-list">
+          <div class="setting-row">
+            <div>
+              <div class="setting-row-title">定时单词小测</div>
+              <div id="set-quiz-countdown" class="setting-row-desc">距离下次单词小测约 15 分钟</div>
+            </div>
+            <button id="set-quiz-enabled" class="toggle-pill" type="button" aria-label="定时单词小测"></button>
+          </div>
+
+          <div id="set-quiz-details" class="setting-list">
+            <div class="setting-row">
+              <div class="setting-row-title">词库选择</div>
+              <select id="set-quiz-bank" class="setting-select" aria-label="词库选择"></select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-row-title">弹出间隔（分钟）</div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <select id="set-quiz-interval" class="setting-select" aria-label="弹出间隔">
+                  <option value="10">10 分钟</option>
+                  <option value="15">15 分钟</option>
+                  <option value="30">30 分钟</option>
+                  <option value="45">45 分钟</option>
+                  <option value="60">60 分钟</option>
+                  <option value="custom">自定义</option>
+                </select>
+                <input id="set-quiz-interval-custom" class="setting-input setting-input-num" type="number" min="1" max="180" style="display:none;" aria-label="自定义分钟数" />
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-row-title">每次单词数（1–10）</div>
+              <input id="set-quiz-count" class="setting-input setting-input-num" type="number" min="1" max="10" value="3" aria-label="每次单词数" />
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-row-title">严格模式（答对才算）</div>
+                <div class="setting-row-desc">关闭时答错会展示释义并记入错题本，不刁难</div>
+              </div>
+              <button id="set-quiz-strict" class="toggle-pill" type="button" aria-label="严格模式"></button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-row-title">🎁 完成奖励道具</div>
+                <div class="setting-row-desc">每完成一轮小测赠送 1 次撤销或随机道具</div>
+              </div>
+              <button id="set-quiz-reward" class="toggle-pill" type="button" aria-label="完成奖励道具"></button>
+            </div>
+
+            <div id="set-custom-bank-area" style="display:none;">
+              <div class="setting-row-desc" style="margin-bottom:4px;">支持 JSON 数组或每行「单词|中文释义」格式（至少 4 词）：</div>
+              <textarea id="set-custom-words" class="setting-textarea" placeholder="resilient|有弹性的，适应力强的&#10;pragmatic|务实的，实用主义的"></textarea>
+              <button id="btn-save-custom-bank" class="btn-secondary" type="button" style="margin-top:6px;">保存自定义词库</button>
+            </div>
+
+            <button id="btn-preview-quiz" class="btn-secondary" type="button">✨ 立即来一轮单词小测</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title" style="display:flex;justify-content:space-between;">
+          <span>📝 错题本</span>
+          <span id="set-wrong-count">0 词</span>
+        </div>
+        <div id="set-wrong-list" class="wrong-list"></div>
+        <button id="btn-clear-wrong" class="btn-secondary" type="button">清空错题本</button>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">📊 本地战绩</div>
+        <div class="stats-grid">
+          <div class="stat-box"><div id="stat-levels-cleared" class="stat-val">0</div><div class="stat-lbl">已通关数</div></div>
+          <div class="stat-box"><div id="stat-tiles-cleared" class="stat-val">0</div><div class="stat-lbl">累计消除</div></div>
+          <div class="stat-box"><div id="stat-best-combo" class="stat-val">0x</div><div class="stat-lbl">最高连消</div></div>
+          <div class="stat-box"><div id="stat-words-reviewed" class="stat-val">0/0</div><div class="stat-lbl">单词答对/总计</div></div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">💾 存档备份与恢复</div>
+        <textarea id="set-backup-text" class="setting-textarea" placeholder="点击导出生成存档码，或粘贴存档码后点击导入"></textarea>
+        <div class="inline-btn-row">
+          <button id="btn-export-save" class="btn-secondary" type="button">导出备份码</button>
+          <button id="btn-import-save" class="btn-secondary" type="button">导入恢复</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-close-settings" class="btn-primary" type="button">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Picker Modal -->
+  <div id="modal-levels" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-title" style="margin-bottom:4px;">选择关卡</div>
+      <div id="levels-sub" class="modal-sub" style="margin-bottom:10px;">16 种棋盘造型 · 无限波浪关卡</div>
+
+      <div id="btn-daily-challenge" class="daily-card" role="button" tabindex="0">
+        <div>
+          <div class="daily-card-title">📅 每日挑战</div>
+          <div id="daily-sub" class="daily-card-sub">今日统一棋盘，来试试手感</div>
+        </div>
+        <span id="daily-badge" style="font-size:20px;">▶️</span>
+      </div>
+
+      <div id="level-grid" class="level-grid"></div>
+      <button id="btn-more-levels" class="btn-secondary" type="button" style="margin-bottom:8px;">显示更多关卡</button>
+      <div class="modal-actions">
+        <button id="btn-close-levels" class="btn-secondary" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="modal-help" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-emoji">⬡</div>
+      <div class="modal-title">玩法说明</div>
+      <div class="help-list">
+        <div><strong>1. 拖拽放置：</strong>按住底部筹码拖入棋盘空位，手机端自动上浮避免遮挡。</div>
+        <div><strong>2. 连锁合并与满 10 消除：</strong>相邻同色顶层自动翻叠；单色满 <strong>10 片及以上</strong>整组消除，支持三连消与连消加分。</div>
+        <div><strong>3. 零广告解锁：</strong>带锁格子达到指定消除数自动爆裂解锁。</div>
+        <div><strong>4. 满盘救场与撤销：</strong>棋盘放满时如有锤子、交换或撤销次数，可直接救场继续挑战。</div>
+        <div><strong>5. 边玩边记单词：</strong>默认每 15 分钟轻松复习 3 个 CET-4 四级单词，可在左上角 ⚙️ 设置中自由开关、调整时长/题量或切换六级/考研/自定义词库。</div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-close-help" class="btn-primary" type="button">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Debug / Cheat Modal (only enabled in localhost or ?debug=1) -->
+  <div id="modal-cheat" class="modal-backdrop">
+    <div class="modal-card" style="border-color: rgba(255,212,38,0.6);">
+      <div class="modal-emoji">👑</div>
+      <div class="modal-title" style="color:#ffe47a;">开发者调试模式</div>
+      <div class="modal-sub" style="margin-bottom:10px;">仅在本地或 ?debug=1 下可用</div>
+      <div class="cheat-list">
+        <div class="cheat-row">
+          <div>
+            <div class="cheat-row-title">⚡ 无限道具与撤销</div>
+            <div class="cheat-row-desc">锤子、交换、刷新、撤销不限次</div>
+          </div>
+          <button id="toggle-inf-boosters" class="toggle-pill" type="button" aria-label="无限道具"></button>
+        </div>
+        <div class="cheat-row">
+          <div>
+            <div class="cheat-row-title">🧲 顺手神牌</div>
+            <div class="cheat-row-desc">底部刷牌 95% 匹配场上现有颜色</div>
+          </div>
+          <button id="toggle-lucky-tray" class="toggle-pill" type="button" aria-label="顺手神牌"></button>
+        </div>
+      </div>
+      <div class="cheat-btn-grid">
+        <button id="cheat-unlock-all" class="cheat-act-btn" type="button">🔓 解锁锁定格</button>
+        <button id="cheat-add-score" class="cheat-act-btn" type="button">✨ 进度 +50</button>
+        <button id="cheat-clear-board" class="cheat-act-btn" type="button">💥 清空棋盘</button>
+        <button id="cheat-instant-win" class="cheat-act-btn" type="button">⏭️ 秒过本关</button>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-close-cheat" class="btn-secondary" type="button">继续游玩</button>
+        <button id="btn-disable-cheat" class="btn-danger" type="button">退出调试模式</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vocabulary Learning Quiz Modal -->
+  <div id="modal-quiz" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-art-wrap"><img class="modal-art" src="./assets/art/quiz-study.svg" alt="单词学习" /></div>
+      <div class="modal-title">放松一下 · 记几个词</div>
+      <div class="quiz-meta-row">
+        <span id="quiz-bank-pill" class="quiz-pill">CET-4 四级</span>
+        <span id="quiz-progress-pill" class="quiz-pill">1 / 3</span>
+      </div>
+      <div id="quiz-word" class="quiz-word">—</div>
+      <div id="quiz-options" class="quiz-options"></div>
+      <div id="quiz-tip" class="quiz-tip">选出正确的中文意思</div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

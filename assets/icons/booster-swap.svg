@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sw-a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff8fb8" />
+      <stop offset="100%" stop-color="#e0316f" />
+    </linearGradient>
+    <linearGradient id="sw-b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7cd4ff" />
+      <stop offset="100%" stop-color="#2b6ef2" />
+    </linearGradient>
+  </defs>
+  <!-- Left hex -->
+  <polygon points="21,18 32,24 32,37 21,43 10,37 10,24" fill="url(#sw-a)" stroke="#ffd6e5" stroke-width="2" stroke-linejoin="round" />
+  <!-- Right hex -->
+  <polygon points="43,21 54,27 54,40 43,46 32,40 32,27" fill="url(#sw-b)" stroke="#d1efff" stroke-width="2" stroke-linejoin="round" />
+  <!-- Top curved swap arrow -->
+  <path d="M22 14 C28 7 38 7 44 13" fill="none" stroke="#ffe57f" stroke-width="3.2" stroke-linecap="round" />
+  <path d="M40 14 L46 14 L45 8" fill="none" stroke="#ffe57f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Bottom curved swap arrow -->
+  <path d="M42 50 C36 57 26 57 20 51" fill="none" stroke="#ffe57f" stroke-width="3.2" stroke-linecap="round" />
+  <path d="M24 50 L18 50 L19 56" fill="none" stroke="#ffe57f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
