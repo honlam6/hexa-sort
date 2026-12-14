@@ -22,4 +22,4 @@
 2. 访问 `http://localhost:8080/tests/core.test.html`，确认所有自动化测试用例均为 **PASS**。
 3. 手动回归：锤子 / 交换进入与「取消」、满盘救场、单词小测、设置面板开关、每日挑战、离线二次打开。
 4. 若新增了静态资源文件，请同步更新 `sw.js` 中的 `PRECACHE_ASSETS` 与 `CACHE_NAME` 版本号。
-5. 推送到 `main` 后 Actions 会自动发布 GitHub Pages 并同步自建服务器，可在 **Actions → Deploy Hexa Sort** 查看结果。
+5. 推送到 `main` 后 Actions 会自动构建并发布 GitHub Pages，可在 **Actions → Deploy Hexa Sort** 查看结果。

@@ -9,7 +9,7 @@
 
 `MIT License` · `Zero-Build ESM` · `PWA Offline` · `CET-4 / CET-6 / 雅思词汇真经 / 考研 / 自定义词库`
 
-[🎮 GitHub Pages 在线试玩](https://honlam6.github.io/hexa-sort/) · [🌐 自建服务器 HTTPS 版](https://111.91.30.23/hexa/)
+[🎮 GitHub Pages 在线试玩](https://honlam6.github.io/hexa-sort/)
 
 </div>
 
@@ -18,9 +18,8 @@
 | 环境 | 地址 | 说明 |
 | --- | --- | --- |
 | GitHub Pages | <https://honlam6.github.io/hexa-sort/> | 推送到 `main` 后由 GitHub Actions 自动发布 |
-| 自有服务器 | <https://111.91.30.23/hexa/> | Caddy 复用现有 443 端口按路径分发，Let's Encrypt 证书自动续期 |
 
-两处均由同一条工作流 `.github/workflows/deploy.yml` 在 `main` 分支更新后自动同步：`sw.js` 的缓存版本号会被替换成提交短 SHA，因此 PWA 不会停留在旧版本。
+工作流 `.github/workflows/deploy.yml` 会在 `main` 分支更新后自动构建并发布，同时把 `sw.js` 的缓存版本号替换成提交短 SHA，因此 PWA 不会停留在旧版本。
 
 ## 核心特性
 
@@ -76,30 +75,6 @@ python3 -m http.server 8080
 
 若要在自己的 fork 上启用：**Settings → Pages → Build and deployment → Source 选择 GitHub Actions**。
 
-### 方式三：自有服务器 / Nginx / Caddy（已配置 · 自动同步）
-本项目已部署在自有服务器上，复用现有 Caddy 的 443 端口，按路径分发，**无需开放任何新端口**：
-
-- 访问地址：<https://111.91.30.23/hexa/>
-- 站点根目录：`/var/www/hexa`（属主 `hexa-deploy`，SSH 部署账号）
-- Caddy 片段（`/etc/caddy/Caddyfile` 中 `https://111.91.30.23:443` 站点内）：
-  ```caddyfile
-  redir /hexa /hexa/ 301
-  @hexa path /hexa/*
-  handle @hexa {
-      uri strip_prefix /hexa
-      root * /var/www/hexa
-      file_server
-  }
-  ```
-- TLS：Caddy 通过 ACME `shortlived` profile 为公网 IP 自动申请并续期 Let's Encrypt 证书。
-- 推送同步：工作流 `deploy-server` 任务用 `rsync` over SSH 把 `dist/` 同步到 `/var/www/hexa`，所需仓库 Secret 为 `SERVER_SSH_KEY`（服务器上 `hexa-deploy` 用户的私钥）。
-
-手动部署到任意静态服务器的命令：
-
-```bash
-rsync -az --delete -e ssh ./ user@server:/var/www/hexa/
-```
-
 ## 自定义词库格式
 
 在游戏内点击 **⚙️ 设置 → 词库选择 → 自定义词库**，支持以下两种格式粘贴导入（至少 4 个词）：
@@ -131,7 +106,7 @@ ephemeral|短暂的，转瞬即逝的
 ├── styles.css                  # 响应式界面、毛玻璃与动效样式
 ├── manifest.json               # PWA 应用清单
 ├── sw.js                       # Service Worker 离线缓存与热更新
-├── .github/workflows/deploy.yml # 推送 main 后自动发布 Pages + rsync 到自建服务器
+├── .github/workflows/deploy.yml # 推送 main 后自动构建并发布 GitHub Pages
 ├── assets/                     # 游戏内自定义矢量图标、星云背景、弹窗插画与宣传横幅
 │   ├── bg-nebula.svg
 │   ├── github-banner.svg
@@ -176,7 +151,7 @@ python3 -m http.server 8080
 
 ### 2026-12-13
 - 首次开源发布：2.5D 六边形堆叠消除、满盘救场、撤销、每日挑战、可配置词库小测与离线 PWA。
-- 部署流水线：GitHub Pages + 自建 Caddy HTTPS 站点由同一条 Actions 工作流自动同步。
+- 部署流水线：GitHub Actions 构建后自动发布 GitHub Pages。
 
 ## 参与贡献
 
